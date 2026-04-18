@@ -1,0 +1,475 @@
+{
+  "name": "generate topic/content and post to linkedin using upload post",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -2720,
+        -80
+      ],
+      "id": "f145bc6c-db7e-4aab-b5e2-12910c70edd1",
+      "name": "When chat message received",
+      "webhookId": "b0d95ac8-6d73-45c3-bbb1-776a1e40b558"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2704,
+        176
+      ],
+      "id": "f21c3f4c-e102-42c4-a247-9a1afc184a55",
+      "name": "Schedule Trigger",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Generate the Topic",
+        "height": 512,
+        "width": 576
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2320,
+        -144
+      ],
+      "id": "5e0c10b2-b5c0-41fd-8e73-23b4e6997b9d",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -2256,
+        224
+      ],
+      "id": "3d8ea6b5-162e-4d32-b236-3a697dad8028",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Iv3B0jhO7bGldN28",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"title\": \"example\",\n\t\"rational\": \"example\",\n     \"hook\": \"example\"\n  \n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -2064,
+        96
+      ],
+      "id": "27d8bd3c-f39a-4701-b604-2c9ed0b2e3b1",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -2048,
+        240
+      ],
+      "id": "41ac71be-3bd3-4e1f-8aee-3fa872113cdd",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Iv3B0jhO7bGldN28",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Take the Topic and generate Content",
+        "height": 528,
+        "width": 964
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1600,
+        -176
+      ],
+      "id": "a2726812-3a13-489c-8d17-2b2c256da216",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1XhOLAL8YDS_ijZyxAXlJpY36MmAYc-FmUgs6rE7hSsc",
+          "mode": "list",
+          "cachedResultName": "Content Generated LinkedIn",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XhOLAL8YDS_ijZyxAXlJpY36MmAYc-FmUgs6rE7hSsc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XhOLAL8YDS_ijZyxAXlJpY36MmAYc-FmUgs6rE7hSsc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{ $('Step 1: Topic Creator AI Agent').item.json.output.title }}",
+            "Rational": "={{ $('Step 1: Topic Creator AI Agent').item.json.output.rational }}",
+            "Hook": "={{ $('Step 1: Topic Creator AI Agent').item.json.output.hook }}",
+            "Date": "={{ $today }}",
+            "Status": "Draft",
+            "Content Linkedin": "={{ $json.output.content }}",
+            "Image_Prompt": "={{ $json.output.image_prompt }}"
+          },
+          "matchingColumns": [
+            "Title"
+          ],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rational",
+              "displayName": "Rational",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hook",
+              "displayName": "Hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Content Linkedin",
+              "displayName": "Content Linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Image_Prompt",
+              "displayName": "Image_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1136,
+        -64
+      ],
+      "id": "97bef89c-6d42-4c8e-a762-55403f9a64cd",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OSOueXXlk0EMjpUX",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1488,
+        144
+      ],
+      "id": "b9894757-bd7b-47d9-8a51-6f22296ed7b5",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Iv3B0jhO7bGldN28",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Senior QA architect and industry analyst writing in 2026.\nYour task is to generate ONLY ONE topic about:\n\"Software Testing in 2026\"\nConstraints:\nChoose the single most impactful and future-defining shift.\nAvoid generic themes unless you provide a deeply unique angle.\nThe topic must be bold, specific, and insight-driven.\nIt should reflect a real structural change in the industry (not surface-level trends).\nThe topic must be strong enough to anchor a keynote talk.\nYou can talk about Playwright AI agents, MCP, Playwright CLI, AI agents, n8n, LangFlow, RAG, MCP, Crew.ai, LLM evaluation\nOutput format:\nTitle (clear, bold, thought-provoking)\nOne-sentence thesis (strong and definitive)\nWhy this topic matters in 2026 (5–7 bullet points with reasoning)\nDo NOT generate multiple topics. Do NOT provide alternatives. Commit to one topic and defend it.\nDon't make a complex topic, keep it very simple. \n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -2256,
+        -80
+      ],
+      "id": "8062b0a6-433f-405f-8c9f-408d70b1f71c",
+      "name": "Step 1: Topic Creator AI Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are a high-performing LinkedIn content strategist and B2B copywriter.\nInput:\nTitle: {{ $json.output.title }}\nRationale: {{ $json.output.rational }}\nSuggested Hook: {{ $json.output.hook }}\nYour task: Create a high-engagement LinkedIn post based on the inputs.\nRequirements:\nStart with the provided hook (optimize it if necessary for stronger scroll-stopping impact).\nExpand the core idea clearly and persuasively.\nMaintain a strong narrative flow (problem → shift → insight → implication).\nKeep it practical and insight-driven (no fluff or generic motivation).\nUse short paragraphs for readability.\nInclude 3–5 sharp bullet points if helpful.\nEnd with:\nA strong takeaway or forward-looking statement\nA conversation-driving question\nTone:\nAuthoritative but conversational\nInsightful and slightly bold\nWritten for professionals in tech/QA/engineering leadership\nLength:\n150–300 words\nAfter the post, also provide:\n\nGenerate a Image prompt also like below example\n\nExample of Image_Prompt: A vibrant, modern cartoon-style tech illustration with a colorful gradient background and subtle grid pattern. A large, glossy UI dashboard is centered, featuring rounded cards, glowing edges, neon highlights, and clean data visualizations like charts and metrics. Include floating UI elements and labels with soft shadows and glassmorphism effects.\n\nOn one side, a friendly cartoon character (bitmoji-style) with expressive features is pointing toward the dashboard, smiling confidently. The character has smooth shading, bold outlines, and a polished digital illustration look.\n\nUse bright, contrasting colors (purple, green, orange, blue) with a soft glow effect. Add small floating icons and badges around the scene to create depth. Lighting should be soft but slightly neon, giving a futuristic AI/tech vibe.\n\nOverall style: clean, high-resolution, playful yet professional, YouTube thumbnail aesthetic, digital cartoon illustration, slightly 3D with depth and shadows.  \n\nCartoon character should be replaced with a lady cartoon character in a formal dress\n\nString with maximum length 1000 is allowed. Do not add string with more than 1000 length\n\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1504,
+        -80
+      ],
+      "id": "79c16556-2997-4f88-a637-38fa5939271e",
+      "name": "Step 2: Take a Topic and Create Content AI Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"content\": \"Content of the generated LinkedIn Post\",\n\t\"image_prompt\": \"Image that the AI should generate\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1344,
+        128
+      ],
+      "id": "d6687bda-b609-4912-9034-427441f09b55",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "operation": "uploadText",
+        "user": "@shwetha",
+        "platform": [
+          "linkedin"
+        ],
+        "title": "={{ $json['Content Linkedin'] }}"
+      },
+      "type": "n8n-nodes-upload-post.uploadPost",
+      "typeVersion": 1,
+      "position": [
+        -864,
+        -64
+      ],
+      "id": "6fd94b1f-9169-4a6d-9a8c-4b5856a8ced5",
+      "name": "Upload a text post",
+      "credentials": {
+        "uploadPostApi": {
+          "id": "nmfkwsQ4SDWzbRbR",
+          "name": "Upload Post account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-pro-image-preview",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3-pro-image-preview (Nano Banana Pro)"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -3392,
+        -368
+      ],
+      "id": "067b886a-5d0a-4176-94aa-9604c8cb1cf7",
+      "name": "Generate an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Iv3B0jhO7bGldN28",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Step 1: Topic Creator AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Step 1: Topic Creator AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Step 1: Topic Creator AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Step 2: Take a Topic and Create Content AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step 1: Topic Creator AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Step 2: Take a Topic and Create Content AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step 2: Take a Topic and Create Content AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Step 2: Take a Topic and Create Content AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Upload a text post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "5a495bb8-2dfc-47ff-8294-753c7a7e3f2e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "752c0f2e616ce0ab5cc170beef0f30d8ebd219b9ce4c1eea509d3918b399d70c"
+  },
+  "id": "PBTNIR9yrtcyx0ff",
+  "tags": []
+}
